@@ -1,7 +1,7 @@
 # Builds dist\BloxBridge.exe. Needs Python from python.org.
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
-$v = "7.8.0"
+$v = "7.8.1"
 Invoke-WebRequest "https://github.com/rojo-rbx/rojo/releases/download/v$v/rojo-$v-windows-x86_64.zip" -OutFile rojo.zip -UseBasicParsing
 Expand-Archive rojo.zip . -Force
 Invoke-WebRequest "https://raw.githubusercontent.com/rojo-rbx/rojo/v$v/LICENSE.txt" -OutFile ROJO-LICENSE.txt -UseBasicParsing
