@@ -1,0 +1,12 @@
+# downloaded by build.ps1
+*.zip
+*.exe
+ROJO-LICENSE.txt
+# build output
+build/
+dist/
+*.spec
+__pycache__/
+# never commit keys or chats
+settings.json
+chats.json
