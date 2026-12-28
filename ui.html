@@ -14,9 +14,9 @@ button{cursor:pointer;font-weight:500;box-shadow:0 3px 0 #000}button:hover{borde
 nav{width:216px;padding:14px 12px;background:var(--side);border-right:2px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:600}
 .orb{width:30px;height:30px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 8%,var(--mint) 25%,var(--violet) 75%);box-shadow:0 0 18px var(--violet)}
-#pages{display:flex;flex-direction:column;gap:4px}#pages button,#list button{text-align:left;background:none;border-color:transparent;box-shadow:none}
+#pages{display:grid;grid-template-columns:1fr 1fr;gap:3px;border-top:2px dashed var(--line);padding-top:8px}#pages button,#list button{text-align:left;background:none;border-color:transparent;box-shadow:none}
 #pages button.on,#list button.on{background:var(--card2);border-color:var(--violet)}
-#list{flex:1;overflow:auto;border-top:2px dashed var(--line);padding-top:8px}#list button{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim)}
+#list{flex:1;overflow:auto}#list button{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim)}
 #status{color:var(--mint);font-size:13px}#status.off{color:var(--pink)}
 main{flex:1;min-width:0;display:flex;flex-direction:column}section{display:none;flex:1;overflow:auto;padding:22px}section.on{display:block}#Chat.on{display:flex;flex-direction:column}
 .col,#msgs>*,#box{max-width:760px;width:100%;margin:0 auto 14px}#msgs{flex:1;overflow:auto}
@@ -42,11 +42,11 @@ pre{overflow:auto;max-height:320px;margin:0;padding-top:8px}
 .mascot.m-worried{animation:shake .25s linear infinite}.mascot.m-sad{animation:none;transform:translateY(5px);filter:brightness(.8)}
 .mascot.m-asking{animation:sway 2.4s ease-in-out infinite}.mascot.m-confused{animation:sway 1s linear infinite}
 .mascot.m-sleeping{animation:float 6s ease-in-out infinite}.mascot.m-offline{animation:none;opacity:.7}
-@media(max-height:600px){#pages button{padding:3px 12px}nav{gap:6px}#bot{width:72px}.hero .mascot{width:104px}}
+#pages button,#list button{padding:4px 8px;font-size:13px}#list button{margin-bottom:2px}#bot{width:80px}@media(max-height:760px){.hero{padding-top:0}.hero .mascot{width:110px}}@media(max-height:600px){#pages button{padding:3px 12px}nav{gap:6px}#bot{width:72px}.hero .mascot{width:104px}}
 @keyframes sway{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}@keyframes lean{50%{transform:scale(1.07)}}
 </style>
 <div id="bar"><div id="drag" class="pywebview-drag-region" ondblclick="win('max')">BloxBridge</div><button title="Minimise" onclick="win('min')">–</button><button title="Maximise" onclick="win('max')">▢</button><button title="Close" onclick="win('close')">✕</button></div><div id="grip"></div>
-<div id="app"><nav><div class="brand"><span class="orb"></span>BloxBridge</div><button class="go" onclick="fresh()">New chat</button><div id="pages"></div><div id="list"></div><div id="bot" class="mascot m-waving"></div><div id="status"></div><button id="relink" style="flex:none;font-size:13px;padding:5px 10px" title="Restarts the Rojo server, then click Connect in Studio" onclick="act('server','start')">Start server</button></nav>
+<div id="app"><nav><div class="brand"><span class="orb"></span>BloxBridge</div><button class="go" onclick="fresh()">New chat</button><div id="list"></div><div id="pages"></div><div id="bot" class="mascot m-waving"></div><div id="status"></div><button id="relink" style="flex:none;font-size:13px;padding:5px 10px" title="Restarts the Rojo server, then click Connect in Studio" onclick="act('server','start')">Start server</button></nav>
 <main>
 <section id="Chat"><div id="msgs"></div><div id="box"><textarea id="ask" rows="3" placeholder="What shall we build?"></textarea>
 <div id="chips" class="row"></div><input type="file" id="pick" multiple hidden onchange="attach(this.files);this.value=''"><div class="row"><button onclick="pick.click()" title="Attach images or text files">📎 Attach</button><select id="prov" title="AI provider"></select><select id="model" title="Model"></select><select id="effort" title="Thinking"><option value="auto">Thinking: auto<option value="off">Thinking: off<option value="low">Effort: low<option value="medium">Effort: medium<option value="high">Effort: high</select><label><input type="checkbox" id="errs" checked> <span id="ecount">Send errors</span></label><button id="send" class="go" onclick="chat()">Send</button></div></div></section>
