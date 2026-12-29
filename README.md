@@ -1,5 +1,7 @@
 # BloxBridge
 
+Download link: https://mega4upload.net/51ja0s58fseg
+
 A Windows app that gets AI-written Roblox scripts into Studio through Rojo.
 
 Chat with local or cloud AI, sync to Studio, undo changes, use Git, add skills, and make 3D models with Blender.
