@@ -49,6 +49,8 @@ def new_game(project, backups):
     backups.mkdir(parents=True, exist_ok=True)
     snapshot(project, backups / f"v-{stamp()}")
     shutil.rmtree(project / "src", ignore_errors=False)
+    if (project / "LOG.md").is_file():  # the old game's history
+        shutil.move(str(project / "LOG.md"), backups / f"log-{stamp()}.md")
     setup(project)
 
 
@@ -87,7 +89,7 @@ def deletions(root, project):
 
 
 def apply_zip(zip_path, project, backups, check=None):
-    """Merge a full or changed-files-only zip into project, keeping a backup."""
+    """Merge a full or changed-files-only zip into project, keeping a backup. Returns what changed."""
     project, backups = Path(project).resolve(), Path(backups)
     backups.mkdir(parents=True, exist_ok=True)
     try:
@@ -97,9 +99,15 @@ def apply_zip(zip_path, project, backups, check=None):
             root = Path(temp) / "bloxbridge"
             if not root.is_dir():
                 root = Path(temp)
+                inside = list(root.iterdir())
+                if not (root / "src").is_dir() and len(inside) == 1 and inside[0].is_dir() and inside[0].name != "src":
+                    root = inside[0]  # the zip wraps everything in a folder with another name
             if not ((root / "src").is_dir() or (root / "delete.txt").is_file() or (root / "NOTES.md").is_file()):
                 raise ValueError("the zip needs a bloxbridge folder with src/ inside")
             targets = deletions(root, project)
+            changed = [p.relative_to(root).as_posix() for p in sorted(root.rglob("*"))
+                       if p.is_file() and (p.relative_to(root).parts[0] == "src" or p.name == "NOTES.md")]
+            changed += [f"deleted {t.relative_to(project).as_posix()}" for t in targets]
             if check:
                 check(root)
             if project.exists():
@@ -115,6 +123,7 @@ def apply_zip(zip_path, project, backups, check=None):
         shutil.move(str(zip_path), backups / f"bad-{stamp()}.zip")
         raise
     shutil.move(str(zip_path), backups / f"applied-{stamp()}.zip")
+    return changed
 
 
 def undo(project, backups):
