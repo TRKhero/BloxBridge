@@ -117,7 +117,8 @@ class Agents:
                           "--append-system-prompt", ASK]
             args += ["--resume", a["session"]] if a["session"] else []
             args += ["--model", a["model"]] if a["model"] else []
-            args += ["--allowedTools", STUDIO] if a.get("studio") else []
+            # without Studio tools, skip the user's own tool servers (mail, drive...): safer and far fewer tokens
+            args += ["--allowedTools", STUDIO] if a.get("studio") else ["--strict-mcp-config"]
             source = Path(a["game"]) / "src"
             if source.is_dir():  # a copy of the scripts from before this task
                 copy = self.backups / f"{key}-{time.strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:4]}"
@@ -351,5 +352,5 @@ class Agents:
                 tokens = {k: a["total"][k] + sum(u[k] for u in a["live"].values()) for k in KINDS}
                 seconds = a["seconds"] + (time.time() - a["since"] if a["since"] else 0)
                 out.append({"question": a.get("question", ""), **{k: a[k] for k in ("id", "name", "game", "category", "model", "status", "doing", "log")},
-                            "tokens": tokens, "seconds": int(seconds), "changed": len(a.get("files", [])) if a.get("before") else 0})
+                            "tokens": tokens, "seconds": int(seconds), "changed": len(self.changes(a))})  # refused edits don't count
             return out
