@@ -3,7 +3,7 @@ import hashlib, json, os, re, shutil, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 import webview
 import agents, base64, blender, clipboard, core, errors, gitsync, ingame, memory, skills, web
-import team, vision
+import lead, team, vision
 
 HOME = Path.home()
 BUNDLE = Path(getattr(sys, "_MEIPASS", Path(__file__).parent))
@@ -390,6 +390,7 @@ class Api:
         self._zip = ""
         self._busy = set()  # chat requests still being answered
         self._agents = agents.Agents(ROOT)
+        self._lead = lead.Lead(ROOT, self._agents)
         self._model = None  # the FBX built this session, ready to upload
         self._pulled, self._pull_problem, self._max = time.time(), "", False
 
@@ -707,13 +708,29 @@ class Api:
                     raise ValueError("Pick one of your games")
                 self._agents.start(t["name"], t["game"], t["category"], t["model"], t["prompt"], t["studio"], t["later"], t["limit"])
                 return {"message": "Added to To do" if t["later"] else "Agent started"}
+            if action.startswith("lead"):  # a=game folder
+                if a not in games():
+                    raise ValueError("Pick one of your games")
+                if action == "lead":
+                    return self._lead.view(a)
+                if action == "lead_send":
+                    self._lead.send(a, b, c)
+                elif action == "lead_answer":
+                    self._lead.answer(a, b, c)
+                elif action == "lead_stop":
+                    self._lead.stop(a)
+                elif action == "lead_new":
+                    self._lead.new(a)
+                else:
+                    raise ValueError("unknown action")
+                return {"message": "Sent"}
             if action == "agent_setup":  # a=JSON {game, memory, checks, auto}
                 t = json.loads(a)
-                self._agents.setup(t["game"], t["memory"], t["checks"], t["auto"])
+                self._agents.setup(t["game"], t["memory"], t["checks"], t["auto"], t.get("most", 1))
                 return {"message": "Saved"}
             if action == "agent_settings":
                 s = self._agents.settings
-                return {"memory": s["memory"].get(a, ""), "checks": s["checks"].get(a, ""), "auto": s.get("auto", False)}
+                return {"memory": s["memory"].get(a, ""), "checks": s["checks"].get(a, ""), "auto": s.get("auto", False), "most": s.get("most", 1)}
             if action == "agent_proof":
                 return self._agents.proof(a)
             if action == "agent_begin":
@@ -1016,6 +1033,7 @@ if __name__ == "__main__":
     webview.settings["ALLOW_DOWNLOADS"] = True  # so bloxbridge.zip can be saved
     webview.start(lambda: threading.Thread(target=api._run, daemon=True).start(),
                   private_mode=False, storage_path=str(ROOT / "web"))  # stay signed in
+    api._lead.stop_all()
     api._agents.stop_all()
     if api._server:
         api._server.terminate()

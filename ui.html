@@ -45,6 +45,12 @@ pre{overflow:auto;max-height:320px;margin:0;padding-top:8px}
 #pages button,#list button{padding:4px 8px;font-size:13px}#list button{margin-bottom:2px}#bot{width:80px}@media(max-height:760px){.hero{padding-top:0}.hero .mascot{width:110px}}@media(max-height:600px){#pages button{padding:3px 12px}nav{gap:6px}#bot{width:72px}.hero .mascot{width:104px}}
 @keyframes sway{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}@keyframes lean{50%{transform:scale(1.07)}}
 button,summary,#grip{user-select:none}
+#Project{padding:0}#Project.on{display:flex}#ltalk{flex:1;min-width:0;display:flex;flex-direction:column;padding:14px 18px}#lhead{margin-bottom:8px}#lhead select{max-width:220px}#luse{flex:1;color:var(--dim);font-size:12px}
+#lmsgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 4px 12px}#lmsgs>*{flex:none;max-width:88%}#lmsgs .user{align-self:flex-end}#lmsgs .text,#lmsgs .user{overflow-wrap:anywhere}
+.lcard{background:var(--card);border:2px solid var(--line);border-left:5px solid var(--c,var(--line));border-radius:12px;padding:8px 12px;width:88%}.lcard .text{color:var(--dim);max-height:150px;overflow:auto}.lcard .row{margin:8px 0 0}.lcard button,.lcard input{padding:4px 10px;font-size:13px}.lcard input{flex:1;min-width:120px}
+#lbox{background:var(--card);border:2px solid var(--violet);border-radius:18px;padding:10px}#lbox textarea{border:0;background:none;resize:none;outline:0}#lbox .row{margin:0}#lsend{margin-left:auto}
+#lside{width:236px;flex:none;border-left:2px solid var(--line);background:var(--side);padding:14px 12px;overflow:auto}#lside h3{margin:0 0 8px;font-size:15px}#lagents button{display:block;width:100%;text-align:left;margin-bottom:8px;padding:8px 10px;border-left:5px solid var(--c,var(--line));box-shadow:none}#lagents b,#lagents span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lagents span{font-size:12px;color:var(--dim)}
+@media(max-width:820px){#Project.on{flex-direction:column}#lside{order:-1;width:auto;border-left:0;border-bottom:2px solid var(--line);padding:8px 12px}#lside h3{display:none}#lagents{display:flex;gap:8px;overflow:auto}#lagents button{width:170px;flex:none;margin:0}#ltalk{min-height:0}}
 #bar{display:none}/* Windows draws the title bar */#grip{width:28px;height:28px;z-index:99}
 </style>
 <div id="bar"><div id="drag" class="pywebview-drag-region" ondblclick="win('max')">BloxBridge</div><button title="Minimise" onclick="win('min')">–</button><button title="Maximise" onclick="win('max')">▢</button><button title="Close" onclick="win('close')">✕</button></div><div id="grip"></div>
@@ -62,10 +68,13 @@ button,summary,#grip{user-select:none}
 <p>New chat? Paste your code too. Something broke? Paste the errors.</p></div></div>
 <div class="win" style="--c:var(--mint)"><h3>Where zips go</h3><div><p id="inbox"></p><div class="row"><button onclick="act('openfolder')">Open game folder</button></div>
 <p>Save the zip into your game folder (turn on "Ask where to save" in your browser). bloxbridge.zip in Downloads also goes to the open game.</p><p id="zipinfo"></p></div></div></div></section>
+<section id="Project"><div id="ltalk"><div id="lhead" class="row"><select id="lgame" title="Game"></select><span id="luse"></span><button onclick="newLead(this)">New chat</button></div><div id="lmsgs" aria-live="polite"></div>
+<div id="lbox"><textarea id="lask" rows="2" placeholder="What should we work on?"></textarea><div class="row"><select id="lmodel" title="Model for this chat. Agents get their own"><option value="haiku">Haiku (saves most)<option value="sonnet">Sonnet<option value="opus">Opus<option value="">Your default</select><button id="lstop" onclick="leadStop()" hidden>Stop</button><button onclick="toFree()" title="Moves this message to the Chat page, which uses your free models and no Claude plan">Use free model</button><button class="go" id="lsend" onclick="leadSend()">Send</button></div></div></div>
+<aside id="lside"><h3>Agents</h3><div id="lagents"></div></aside></section>
 <section id="Agents"><div class="col"><h2>Claude Code agents</h2><p id="atotal"></p><div id="ainbox"></div>
 <div class="row"><select id="apreset" title="Ready-made agent"></select><input id="aname" placeholder="Agent name"><select id="agame" title="Game"></select><input id="acat" placeholder="Category, e.g. UI" list="acats"><datalist id="acats"></datalist><select id="amodel" title="Model"><option value="">Default model<option>opus<option>sonnet<option>haiku</select></div>
 <textarea id="atask" rows="3" placeholder="What should this agent do?" style="width:100%"></textarea><div class="row"><input id="alimit" type="number" min="0" step="10000" placeholder="Token limit (optional)"><button class="go" onclick="startAgent()">Start agent</button><button onclick="startAgent(true)">Add to To do</button><label><input type="checkbox" id="astudio"> Use Studio tools</label></div>
-<details class="file" id="asetup"><summary>Game memory, checklist and auto-start</summary><p>For the game picked above.</p><textarea id="amemory" rows="4" placeholder="Decisions, style, past fixes" style="width:100%"></textarea><textarea id="achecks" rows="3" placeholder="Checklist, e.g. no errors on Play; UI fits a phone" style="width:100%"></textarea><div class="row"><label><input type="checkbox" id="aauto"> Start To do tasks automatically</label><button onclick="saveSetup()">Save</button></div></details>
+<details class="file" id="asetup"><summary>Game memory, checklist and auto-start</summary><p>For the game picked above.</p><textarea id="amemory" rows="4" placeholder="Decisions, style, past fixes" style="width:100%"></textarea><textarea id="achecks" rows="3" placeholder="Checklist, e.g. no errors on Play; UI fits a phone" style="width:100%"></textarea><div class="row"><label><input type="checkbox" id="aauto"> Start To do tasks automatically</label><label>Agents at once, all games <input type="number" id="amost" min="1" max="6" value="1" style="width:64px" title="More at once uses up your Claude plan faster"></label><button onclick="saveSetup()">Save</button></div></details>
 <details class="file"><summary>Token usage</summary><pre id="ausage"></pre></details>
 <div id="aboard" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px"></div><div id="agroups"></div></div></section>
 <section id="Game"><div class="col">
@@ -109,7 +118,7 @@ async function show(id){document.querySelectorAll('section').forEach(e=>e.classL
  if(id=='Models'){copyAI();const r=await api('model_info');ruser.value=r.user||'';rkey.placeholder=r.key?'Key saved':'Roblox API key'}
  if(id=='Game')notes.value=(await api('notes')).text;
  if(id=='Changes'){hist.textContent='';for(const v of (await api('history')).history){const d=el('div','',hist,'item');el('span',v.when+'\n'+v.changes.join('\n'),d);el('button','Restore',d).onclick=async()=>{await act('restore',v.id);show('Changes')}}}}
-for(const n of ['Chat','Claude','Agents','Game','GitHub','Skills','Models','Changes','Settings'])el('button',n,pages).onclick=()=>show(n);
+for(const n of ['Project','Chat','Claude','Agents','Game','GitHub','Skills','Models','Changes','Settings'])el('button',n,pages).onclick=()=>show(n);
 for(const n of ['Ollama','LM Studio','OpenRouter','Groq','Gemini','Claude','OpenAI','Grok','DeepSeek','Mistral','Other'])el('option',n,prov);
 function short(t){const i=t.indexOf('\n\n--- file: '),j=t.lastIndexOf('\n\n📎 ');return i<0||j<0?t:t.slice(0,i)+t.slice(j)}
 function render(list){msgs.textContent='';if(!list.length){const h=el('div','',msgs,'hero');el('div','',h,'mascot m-waving');el('h2','What should we build?',h);const s=el('div','',h,'steps');
@@ -203,6 +212,50 @@ addEventListener('pywebviewready',async()=>{fresh();const s=await pywebview.api.
   if(document.activeElement!==pfile&&pfile.dataset.list!==s.files.join()+s.folder){pfile.textContent='';s.files.forEach(f=>el('option',f,pfile));pfile.dataset.list=s.files.join()+s.folder}
   if(document.activeElement!==pfile)pfile.value=s.file;if(document.activeElement!==document.getElementById('auto'))document.getElementById('auto').value=s.auto;log.textContent='';s.log.forEach(t=>el('div',t,log,'item'))},1500)});
 
+// Main chat: a lead that hands work to the agents
+const lgame=document.getElementById('lgame'),lmsgs=document.getElementById('lmsgs'),lask=document.getElementById('lask'),lmodel=document.getElementById('lmodel'),lagents=document.getElementById('lagents');
+const tint={'working':'var(--violet)','waiting for you':'var(--gold)','done':'var(--mint)','failed':'var(--pink)'},ago=t=>new Date(t*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+let lshape='',lpicked='',lside_='',lgames='';
+function openAgent(id){show('Agents');const c=cards[id];if(c){c.d.open=true;c.d.scrollIntoView()}}
+function leadCard(m,agent,latest){const d=el('div','',lmsgs,'lcard');d.style.setProperty('--c',tint[m.status]||'var(--line)');
+ el('b',m.name+' · '+(m.status=='waiting for you'?'asks you':m.status),d);if(m.text)el('div',m.text,d,'text');const row=el('div','',d,'row');
+ if(!agent)return;
+ if(latest&&m.status=='waiting for you'&&agent.status==m.status){const i=el('input','',row);i.placeholder='Your answer';i.setAttribute('aria-label','Answer '+m.name);
+  const go=async()=>{const r=await api('lead_answer',lgame.value,m.agent,i.value);if(r.message=='Sent'){i.value='';drawLead()}else toast(r.message)};i.onkeydown=e=>{if(e.key=='Enter')go()};el('button','Answer',row,'go').onclick=go}
+ if(latest&&agent.changed&&agent.status!='working'&&agent.status!='queued'){const diff=el('pre','',d);diff.hidden=true;
+  el('button','See changes',row).onclick=async()=>{diff.hidden=!diff.hidden;if(!diff.hidden)diff.textContent=(await api('agent_diff',m.agent)).diff};
+  for(const [t,a] of [['Accept','agent_accept'],['Undo','agent_undo']])el('button',t,row).onclick=async()=>{toast((await api(a,m.agent)).message);drawAgents()}}
+ el('button','Open',row).onclick=()=>openAgent(m.agent)}
+async function drawLead(list,games){
+ if(games){const k=JSON.stringify(games);if(k!=lgames){const was=lgame.value||openGame;lgames=k;lgame.textContent='';for(const [p,n] of games)el('option',n,lgame).value=p;if(games.some(g=>g[0]==was))lgame.value=was}lead_=list}
+ const game=lgame.value;if(!game){if(!lmsgs.children.length)el('p','Add a game first: press + Game in the side menu.',lmsgs);return}
+ const r=await api('lead',game);if(!r.messages||game!=lgame.value)return;
+ if(lpicked!=game){lpicked=game;lmodel.value=r.model;lshape=''}
+ const mine=lead_.filter(a=>a.game==game),by=Object.fromEntries(mine.map(a=>[a.id,a]));
+ document.getElementById('luse').textContent=`This chat ${nice(sum(r.total))} tokens · agents ${nice(sum(add(mine)))}`;document.getElementById('lstop').hidden=!r.busy;
+ const s=JSON.stringify(mine.map(a=>[a.id,a.name,a.status,a.doing,a.changed]));
+ if(s!=lside_){lside_=s;lagents.textContent='';if(!mine.length)el('span','Agents show up here when you ask for something.',lagents).style.whiteSpace='normal';
+  const rank=a=>a.status=='waiting for you'?0:a.status=='working'?1:a.status=='queued'?2:a.changed?3:4;
+  for(const a of [...mine].reverse().sort((x,y)=>rank(x)-rank(y))){const b=el('button','',lagents);b.style.setProperty('--c',tint[a.status]||'var(--line)');b.title=a.name;el('b',a.name,b);el('span',a.status=='waiting for you'?'Needs you':a.status=='done'&&a.changed?'Ready to review':a.doing||a.status,b);b.onclick=()=>openAgent(a.id)}}
+ const key=JSON.stringify([game,r.messages.length,(r.messages.at(-1)||{}).time,r.busy,mine.map(a=>[a.id,a.status,a.changed])]);
+ if(key!=lshape){
+  const typing=[...lmsgs.querySelectorAll('input')].some(i=>i.value);if(typing&&lshape&&JSON.parse(lshape)[0]==game&&JSON.parse(lshape)[1]==r.messages.length)return; // don't wipe a half-typed answer
+  const end=!lshape||lmsgs.scrollTop+lmsgs.clientHeight>=lmsgs.scrollHeight-40,kept=Object.fromEntries([...lmsgs.querySelectorAll('input')].map(i=>[i.getAttribute('aria-label'),i.value]));lshape=key;lmsgs.textContent='';
+  if(!r.messages.length){const h=el('div','',lmsgs,'hero');h.style.maxWidth='100%';el('div','',h,'mascot m-waving');el('h2','What should we work on?',h);el('p','Tell me here. I give the work to Claude Code agents and bring their results and questions back to this chat.',h)}
+  const last={};r.messages.forEach((m,i)=>{if(m.who=='agent')last[m.agent]=i});
+  r.messages.forEach((m,i)=>{if(m.who=='agent')return leadCard(m,by[m.agent],last[m.agent]==i);
+   const e=el('div',(m.to?'To '+m.to+': ':'')+m.text,lmsgs,m.who=='you'?'user':'text');e.title=ago(m.time);if(m.who=='note')e.style.color='var(--pink)';
+   if(m.agents&&m.agents.length)el('p','Started: '+m.agents.map(id=>by[id]?by[id].name:'removed agent').join(', '),lmsgs).style.margin=0});
+  if(r.busy){const w=el('div','',lmsgs,'wait');w.id='lwait';el('span','',w,'orb');el('span','',w)}
+  for(const i of lmsgs.querySelectorAll('input'))i.value=kept[i.getAttribute('aria-label')]||'';
+  if(end)lmsgs.scrollTop=lmsgs.scrollHeight}
+ const w=document.querySelector('#lwait span:last-child');if(w)w.textContent=(r.doing||'Thinking')+'…'}
+let lead_=[];
+async function leadSend(){const text=lask.value;if(!text.trim())return;lask.value='';const r=await api('lead_send',lgame.value,text,lmodel.value);if(r.message!='Sent'){lask.value=text;return toast(r.message)}lmsgs.scrollTop=lmsgs.scrollHeight;drawLead()}
+lask.onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();leadSend()}};lgame.onchange=()=>drawLead();
+function toFree(){if(openGame&&lgame.value!=openGame)return toast('The Chat page works on the open game. Open this game in the side menu first.');show('Chat');if(lask.value.trim()){ask.value=lask.value;lask.value=''}ask.focus()}
+async function leadStop(){await api('lead_stop',lgame.value);drawLead()}
+async function newLead(b){if(b.textContent!='Click again to clear'){b.textContent='Click again to clear';setTimeout(()=>b.textContent='New chat',4000);return}b.textContent='New chat';await api('lead_new',lgame.value);lshape='';drawLead()}
 // Claude Code agents
 const cards={};let shape='';
 const nice=n=>n.toLocaleString('en-US'),sum=t=>Object.values(t).reduce((x,y)=>x+y,0);
@@ -243,7 +296,7 @@ async function drawAgents(){const r=await api('agents');if(!r.agents)return;cons
   for(const [cat,list] of Object.entries(cats)){const cid_=gid+'/'+cat;if(rebuild)cards[cid_]=el('h4','',agroups);cards[cid_].textContent=`${cat} · ${nice(sum(add(list)))} tokens`;
    for(const a of list){const c=cards[a.id]??=card(a);if(rebuild)agroups.append(c.d);
     c.head.textContent=`${a.name} · ${a.status} · ${Math.floor(a.seconds/60)}m ${a.seconds%60}s · ${nice(sum(a.tokens))} tokens${a.doing?' · '+a.doing:''}`;c.use.textContent=counts(a.tokens);c.begin.hidden=a.status!='todo';c.see.hidden=c.keep.hidden=c.back.hidden=!a.changed;
-    const text=a.log.join('\n');if(c.log.textContent!=text){const end=c.log.scrollTop+c.log.clientHeight>=c.log.scrollHeight-20;c.log.textContent=text;if(end)c.log.scrollTop=c.log.scrollHeight}}}};board(all);usage(all,names)}
+    const text=a.log.join('\n');if(c.log.textContent!=text){const end=c.log.scrollTop+c.log.clientHeight>=c.log.scrollHeight-20;c.log.textContent=text;if(end)c.log.scrollTop=c.log.scrollHeight}}}};board(all);usage(all,names);await drawLead(all,r.games)}
 const PRESETS={'Custom':['',''],
  'UI maker':['UI','You build Roblox UI. Make it clear, consistent and usable on phones and PC.'],
  'Bug fixer':['Bugs','You fix bugs. Find the cause, make the smallest safe fix and say how to test it.'],
@@ -254,9 +307,9 @@ Object.keys(PRESETS).forEach(n=>el('option',n,apreset));apreset.onchange=()=>{ac
 const column=a=>a.status=='todo'||a.status=='queued'?'To do':a.status=='working'?'Working':a.status!='done'?'Needs you':a.changed?'Review':'Done';
 let boardShape='';
 const asetup=document.getElementById('asetup'),amemory=document.getElementById('amemory'),achecks=document.getElementById('achecks'),aauto=document.getElementById('aauto'),ausage=document.getElementById('ausage');
-async function loadSetup(){const r=await api('agent_settings',agame.value);amemory.value=r.memory;achecks.value=r.checks;aauto.checked=r.auto}
+async function loadSetup(){const r=await api('agent_settings',agame.value);amemory.value=r.memory;achecks.value=r.checks;aauto.checked=r.auto;amost.value=r.most}
 asetup.ontoggle=()=>{if(asetup.open)loadSetup()};agame.onchange=()=>{if(asetup.open)loadSetup()};
-async function saveSetup(){toast((await api('agent_setup',JSON.stringify({game:agame.value,memory:amemory.value,checks:achecks.value,auto:aauto.checked}))).message)}
+async function saveSetup(){toast((await api('agent_setup',JSON.stringify({game:agame.value,memory:amemory.value,checks:achecks.value,auto:aauto.checked,most:+amost.value||1}))).message)}
 function usage(all,names){const by={};for(const a of all)by[a.game]=(by[a.game]||0)+sum(a.tokens);
  ausage.textContent=['By game',...Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([g,n])=>`  ${names[g]||g}: ${nice(n)}`),'','By task',...[...all].sort((a,b)=>sum(b.tokens)-sum(a.tokens)).map(a=>`  ${a.name}: ${nice(sum(a.tokens))}`)].join('\n')}
 function board(all){const k=JSON.stringify(all.map(a=>[a.id,a.name,column(a)]));if(k==boardShape)return;boardShape=k;aboard.textContent='';

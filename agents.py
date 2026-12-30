@@ -61,8 +61,9 @@ class Agents:
             raise
         return key
 
-    def setup(self, game, memory, checks, auto):
+    def setup(self, game, memory, checks, auto, most=1):
         with self.lock:
+            self.settings["most"] = max(1, min(6, int(most)))
             self.settings["memory"][game], self.settings["checks"][game] = memory, checks
             self.settings["auto"] = bool(auto)
             self.config.parent.mkdir(parents=True, exist_ok=True)
@@ -70,9 +71,9 @@ class Agents:
         self.dispatch()
 
     def blocked(self, a):
-        """One agent edits a game at a time, and one uses Studio at a time."""
+        """One agent edits a game at a time, one uses Studio at a time, and one in all unless the user allows more."""
         busy = [self.all[k] for k in self.running]
-        return len(busy) >= 6 or any(b["game"] == a["game"] or (a.get("studio") and b.get("studio")) for b in busy)
+        return len(busy) >= self.settings.get("most", 1) or any(b["game"] == a["game"] or (a.get("studio") and b.get("studio")) for b in busy)
 
     def send(self, key, prompt):
         """A task or answer from the user."""
@@ -195,7 +196,7 @@ class Agents:
             a["seconds"] += time.time() - a["since"]
             if a["status"] == "working":
                 a["status"] = ("waiting for you" if a.get("question") else "done") if finished else "failed"
-            a["doing"], a["since"] = "", 0
+            a["doing"], a["since"], a["ended"] = "", 0, time.time()
             self.running.pop(key, None)
             self.check(key)
             self.dispatch()
@@ -351,6 +352,6 @@ class Agents:
             for a in self.all.values():
                 tokens = {k: a["total"][k] + sum(u[k] for u in a["live"].values()) for k in KINDS}
                 seconds = a["seconds"] + (time.time() - a["since"] if a["since"] else 0)
-                out.append({"question": a.get("question", ""), **{k: a[k] for k in ("id", "name", "game", "category", "model", "status", "doing", "log")},
+                out.append({"question": a.get("question", ""), "said": a.get("said", ""), **{k: a[k] for k in ("id", "name", "game", "category", "model", "status", "doing", "log")},
                             "tokens": tokens, "seconds": int(seconds), "changed": len(self.changes(a))})  # refused edits don't count
             return out
