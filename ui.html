@@ -51,15 +51,23 @@ button,summary,#grip{user-select:none}
 <div id="app"><nav><div class="brand"><span class="orb"></span>BloxBridge</div><button class="go" onclick="fresh()">New chat</button><div id="games"></div><div id="list"></div><div id="pages"></div><div id="bot" class="mascot m-waving"></div><div id="status"></div><button id="relink" style="flex:none;font-size:13px;padding:5px 10px" title="Restarts the Rojo server, then click Connect in Studio" onclick="act('server','start')">Start server</button></nav>
 <main>
 <section id="Chat"><div id="msgs"></div><div id="box"><textarea id="ask" rows="3" placeholder="What shall we build?"></textarea>
-<div id="chips" class="row"></div><input type="file" id="pick" multiple hidden onchange="attach(this.files);this.value=''"><div class="row"><button onclick="pick.click()" title="Attach images or text files">📎 Attach</button><select id="prov" title="AI provider"></select><select id="model" title="Model"></select><select id="effort" title="Thinking"><option value="auto">Thinking: auto<option value="off">Thinking: off<option value="low">Effort: low<option value="medium">Effort: medium<option value="high">Effort: high</select><label><input type="checkbox" id="errs" checked> <span id="ecount">Send errors</span></label><button id="halt" onclick="halt()" hidden>■ Stop</button><button id="send" class="go" onclick="chat()">Send</button></div></div></section>
+<div id="chips" class="row"></div><input type="file" id="pick" multiple hidden onchange="attach(this.files);this.value=''"><div class="row"><button onclick="pick.click()" title="Attach images or text files">📎 Attach</button><select id="prov" title="AI provider"></select><select id="model" title="Model"></select><select id="effort" title="Thinking"><option value="auto">Thinking: auto<option value="off">Thinking: off<option value="low">Effort: low<option value="medium">Effort: medium<option value="high">Effort: high</select><label title="A second AI reviews each reply. Uses more of your free limit"><input type="checkbox" id="team"> Team</label><select id="mateprov" title="Reviewer provider" hidden></select><select id="mate" title="Reviewer model" hidden></select><label><input type="checkbox" id="web" onchange="api('set','web',this.checked?'1':'')"> Web</label><label><input type="checkbox" id="errs" checked> <span id="ecount">Send errors</span></label><button id="halt" onclick="halt()" hidden>■ Stop</button><button id="send" class="go" onclick="chat()">Send</button></div></div></section>
 <section id="Claude"><div class="col">
 <div class="win" style="--c:var(--gold)"><h3>Free Claude mode</h3><div><p>Claude writes the code on its website. BloxBridge puts it in your game.</p>
+<div class="row"><button onclick="act('web','Claude')">Open Claude</button><button onclick="act('web','ChatGPT')">Open ChatGPT</button><button onclick="act('web','Gemini')">Open Gemini</button></div>
 <p><b>Set up once</b><br>1. In Claude's settings, turn on code execution and file creation.<br>2. Press Start server here, then Connect in Studio's Rojo plugin.<br>3. Copy the prompt and paste it into your Claude chat.</p>
 <p><b>Every change</b><br>1. Ask Claude for the change.<br>2. Download bloxbridge.zip. BloxBridge applies it by itself.<br>3. Press Play in Studio.</p>
 <div class="row"><button class="go" onclick="act('prompt')">Copy prompt</button><button onclick="act('project')">Copy my code</button><button onclick="act('errors')">Copy errors</button></div>
+<p><label><input type="checkbox" id="watch_clip" onchange="api('set',this.id,this.checked?'1':'')"> Copy instead of download</label><br>Turn on, then copy the prompt again. After each reply, press Copy and say Yes.</p>
 <p>New chat? Paste your code too. Something broke? Paste the errors.</p></div></div>
 <div class="win" style="--c:var(--mint)"><h3>Where zips go</h3><div><p id="inbox"></p><div class="row"><button onclick="act('openfolder')">Open game folder</button></div>
 <p>Save the zip into your game folder (turn on "Ask where to save" in your browser). bloxbridge.zip in Downloads also goes to the open game.</p><p id="zipinfo"></p></div></div></div></section>
+<section id="Agents"><div class="col"><h2>Claude Code agents</h2><p id="atotal"></p><div id="ainbox"></div>
+<div class="row"><select id="apreset" title="Ready-made agent"></select><input id="aname" placeholder="Agent name"><select id="agame" title="Game"></select><input id="acat" placeholder="Category, e.g. UI" list="acats"><datalist id="acats"></datalist><select id="amodel" title="Model"><option value="">Default model<option>opus<option>sonnet<option>haiku</select></div>
+<textarea id="atask" rows="3" placeholder="What should this agent do?" style="width:100%"></textarea><div class="row"><input id="alimit" type="number" min="0" step="10000" placeholder="Token limit (optional)"><button class="go" onclick="startAgent()">Start agent</button><button onclick="startAgent(true)">Add to To do</button><label><input type="checkbox" id="astudio"> Use Studio tools</label></div>
+<details class="file" id="asetup"><summary>Game memory, checklist and auto-start</summary><p>For the game picked above.</p><textarea id="amemory" rows="4" placeholder="Decisions, style, past fixes" style="width:100%"></textarea><textarea id="achecks" rows="3" placeholder="Checklist, e.g. no errors on Play; UI fits a phone" style="width:100%"></textarea><div class="row"><label><input type="checkbox" id="aauto"> Start To do tasks automatically</label><button onclick="saveSetup()">Save</button></div></details>
+<details class="file"><summary>Token usage</summary><pre id="ausage"></pre></details>
+<div id="aboard" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px"></div><div id="agroups"></div></div></section>
 <section id="Game"><div class="col">
 <div class="win" style="--c:var(--mint)"><h3>Studio link</h3><div><div class="row"><button id="power" class="go" onclick="act('server',this.dataset.do)">Start server</button></div><p id="folder"></p><div class="row"><button onclick="act('choose')">Choose folder</button><label>Rojo file <select id="pfile" onchange="act('file',this.value)"></select></label></div></div></div>
 <div class="win" style="--c:var(--gold)"><h3>Game notes</h3><div><div class="row"><textarea id="notes" rows="8" placeholder="Game idea, decisions, next step"></textarea></div><div class="row"><button class="go" onclick="act('save',notes.value)">Save notes</button><button onclick="if(this.textContent=='Click again to clear scripts'){act('new');this.textContent='New game'}else this.textContent='Click again to clear scripts'">New game</button></div></div></div>
@@ -84,6 +92,7 @@ button,summary,#grip{user-select:none}
 <div class="win" style="--c:var(--mint)"><h3>Use another AI app</h3><div><div class="row"><button onclick="act('prompt')">Copy prompt</button><button onclick="act('project')">Copy project</button><button onclick="act('errors')">Copy errors</button><button onclick="act('claudecode')">Open Claude Code</button></div><div class="row"><textarea id="paste" rows="6" placeholder="Paste its whole answer here"></textarea></div><div class="row"><button class="go" onclick="act('paste',paste.value)">Apply to Studio</button></div></div></div>
 </div></section>
 <section id="Settings"><div class="col">
+<div class="win" style="--c:var(--mint)"><h3>Web search for AIs</h3><div><p>Make a free key at ollama.com/settings/keys, paste it here, then tick Web under the chat box. It works with any model. Your searches go to Ollama.</p><div class="row"><input type="password" id="webkey" placeholder="Ollama web key"><button class="go" onclick="act('webkey',document.getElementById('webkey').value)">Save key</button></div></div></div>
 <div class="win" style="--c:var(--gold)"><h3>AI key</h3><div><p id="kfor"></p><div class="row"><input id="key" type="password" placeholder="API key"><input id="base" placeholder="Address (only for Other)"><button class="go" onclick="load()">Save and load models</button></div><p>Keys are saved unencrypted on this PC. Cloud providers receive your code.</p></div></div>
 <div class="win" style="--c:var(--pink)"><h3>Safety</h3><div><p><label><input type="checkbox" id="ask_apply" onchange="api('set',this.id,this.checked?'1':'')"> Ask before applying AI changes</label></p><p><label><input type="checkbox" id="auto_push" onchange="api('set',this.id,this.checked?'1':'')"> Commit and push after each AI change</label></p><p><label><input type="checkbox" id="ask_push" onchange="api('set',this.id,this.checked?'1':'')"> Ask before pushing</label></p></div></div>
 </div></section>
@@ -100,7 +109,7 @@ async function show(id){document.querySelectorAll('section').forEach(e=>e.classL
  if(id=='Models'){copyAI();const r=await api('model_info');ruser.value=r.user||'';rkey.placeholder=r.key?'Key saved':'Roblox API key'}
  if(id=='Game')notes.value=(await api('notes')).text;
  if(id=='Changes'){hist.textContent='';for(const v of (await api('history')).history){const d=el('div','',hist,'item');el('span',v.when+'\n'+v.changes.join('\n'),d);el('button','Restore',d).onclick=async()=>{await act('restore',v.id);show('Changes')}}}}
-for(const n of ['Chat','Claude','Game','GitHub','Skills','Models','Changes','Settings'])el('button',n,pages).onclick=()=>show(n);
+for(const n of ['Chat','Claude','Agents','Game','GitHub','Skills','Models','Changes','Settings'])el('button',n,pages).onclick=()=>show(n);
 for(const n of ['Ollama','LM Studio','OpenRouter','Groq','Gemini','Claude','OpenAI','Grok','DeepSeek','Mistral','Other'])el('option',n,prov);
 function short(t){const i=t.indexOf('\n\n--- file: '),j=t.lastIndexOf('\n\n📎 ');return i<0||j<0?t:t.slice(0,i)+t.slice(j)}
 function render(list){msgs.textContent='';if(!list.length){const h=el('div','',msgs,'hero');el('div','',h,'mascot m-waving');el('h2','What should we build?',h);const s=el('div','',h,'steps');
@@ -109,6 +118,7 @@ function render(list){msgs.textContent='';if(!list.length){const h=el('div','',m
   if(m.thinking){const t=el('details','',d);el('summary','Thinking',t);el('div',m.thinking,t,'text')}
   m.content.split(/^[ \t]*```/m).forEach((part,i)=>{if(i%2){const c=el('details','',d,'file'),lines=part.replace(/\n$/,'').split('\n').slice(1),first=lines[0]||'',name=first.match(/(src[\/\\][\w .\/\\-]+\.luau|NOTES\.md)/);
    if(name)lines.shift();el('summary',(name?name[1]:'Code')+'  ('+lines.length+' lines)',c);el('pre',lines.join('\n'),c)}else if(part.trim())el('div',part.trim(),d,'text')});
+  if(m.talk&&m.talk.length){const t=el('details','',d);el('summary','AI talk ('+m.talk.length+')',t);for(const [who,said] of m.talk){el('b',who,t);el('div',said,t,'text')}}
   if(m.note)el('p',m.note,d)}
  msgs.scrollTop=msgs.scrollHeight}
 async function chats(){list.textContent='';for(const c of (await api('chats')).chats){const b=el('button',c.title,list,c.id==cid?'on':'');b.title='Right-click to delete';
@@ -121,6 +131,10 @@ function fresh(){cid='';render([]);show('Chat');chats()}
 async function load(pick){model.textContent='';const r=await api('models',prov.value,key.value,base.value);if(!r.models)return toast(r.message);key.value='';r.models.forEach(m=>el('option',m,model));if(pick)model.value=pick;toast(r.models.length+' models ready')}
 function copyAI(){mprov.innerHTML=prov.innerHTML;mprov.value=prov.value;mmodel.innerHTML=model.innerHTML;mmodel.value=model.value}
 async function pickAI(){prov.value=mprov.value;key.value='';await load();copyAI()}
+const team=document.getElementById('team'),mate=document.getElementById('mate'),mateprov=document.getElementById('mateprov');
+async function loadMate(){mate.textContent='';const r=await api('models',mateprov.value,'',base.value);if(!r.models)return toast(r.message);r.models.forEach(m=>el('option',m,mate))}
+team.onchange=()=>{mateprov.hidden=mate.hidden=!team.checked;if(team.checked&&!mateprov.options.length){mateprov.innerHTML=prov.innerHTML;mateprov.value=prov.value;loadMate()}};
+mateprov.onchange=loadMate;
 prov.onchange=()=>{key.value='';load()};
 const win=(what,w,h)=>api('window',what,w||'',h||'');
 grip.onpointerdown=e=>{e.preventDefault();win('drag')};
@@ -178,14 +192,76 @@ async function chat(){if(stopping)return;let typed=ask.value.trim();if(!typed&&!
  const mineAtt=att,names=mineAtt.map(a=>a.name).join(', '),text=(typed||'Look at what I attached')+mineAtt.map(a=>a.url?'':'\n\n--- file: '+a.name+' ---\n'+a.text).join('')+(names?'\n\n📎 '+names:'');
  att=[];chipList();ask.value='';const mine=el('div',short(text),msgs,'user'),wait=el('div','',msgs,'wait');const busy=errs.checked&&last.errors?'detective':'thinking';working=busy;el('div','',wait,'mascot m-'+busy);el('span','Conjuring your code…',wait);msgs.scrollTop=msgs.scrollHeight;
  const from=cid,run=String(Date.now())+Math.random(),me=cur={run,from,typed,att:mineAtt,mine,wait};halt_.hidden=false;
- const r=await api('chat',prov.value,model.value,JSON.stringify({run,id:from,text,effort:effort.value,errors:errs.checked,images:mineAtt.filter(a=>a.url).map(a=>a.url)}));
+ const r=await api('chat',prov.value,model.value,JSON.stringify({run,id:from,text,effort:effort.value,errors:errs.checked,mate:team.checked&&mate.value?[mateprov.value,mate.value]:null,images:mineAtt.filter(a=>a.url).map(a=>a.url)}));
  if(cur!==me)return;cur=null;halt_.hidden=true;wait.remove();working='';
  const note=r.messages?r.messages.at(-1).note||'':r.message||'';
  if(/cut off|no script/.test(note))feel('confused',6000);else if(!r.messages||/Not applied/.test(note))feel('sad',6000);else if(/^Applied/.test(note))build();else feel('happy',2500);if(!r.messages){mine.remove();if(!ask.value)ask.value=typed;att=mineAtt.concat(att);chipList();return toast(r.message)}
  if(cid==from){cid=r.id;render(r.messages)}chats()}
 ask.onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();chat()}};
 addEventListener('pywebviewready',async()=>{fresh();const s=await pywebview.api.state();if(s.last){prov.value=s.last[0];load(s.last[1])}else load();
- setInterval(async()=>{const s=await pywebview.api.state();watch(s);drawGames(s);status.className=s.rojo?'':'off';status.textContent=s.rojo?'Server on localhost:34872':'Server stopped';ecount.textContent=s.errors?`Send errors (${s.errors})`:'Send errors';for(const n of ['ask_apply','auto_push','ask_push'])document.getElementById(n).checked=s[n];power.textContent=s.rojo?'Stop server':'Start server';power.dataset.do=s.rojo?'stop':'start';relink.textContent=s.rojo?'Restart server':'Start server';document.getElementById('inbox').textContent='Watching '+s.folder;zipinfo.textContent=(s.zip||'No zip received yet.')+(s.rojo?'':' Server is stopped, so Studio will not update.');folder.textContent=s.folder+(s.repo?' (Git linked)':'');
+ setInterval(async()=>{const s=await pywebview.api.state();watch(s);drawGames(s);status.className=s.rojo?'':'off';status.textContent=s.rojo?'Server on localhost:34872':'Server stopped';ecount.textContent=s.errors?`Send errors (${s.errors})`:'Send errors';for(const n of ['ask_apply','auto_push','ask_push','watch_clip','web'])document.getElementById(n).checked=s[n];power.textContent=s.rojo?'Stop server':'Start server';power.dataset.do=s.rojo?'stop':'start';relink.textContent=s.rojo?'Restart server':'Start server';document.getElementById('inbox').textContent='Watching '+s.folder;zipinfo.textContent=(s.zip||'No zip received yet.')+(s.rojo?'':' Server is stopped, so Studio will not update.');folder.textContent=s.folder+(s.repo?' (Git linked)':'');
   if(document.activeElement!==pfile&&pfile.dataset.list!==s.files.join()+s.folder){pfile.textContent='';s.files.forEach(f=>el('option',f,pfile));pfile.dataset.list=s.files.join()+s.folder}
   if(document.activeElement!==pfile)pfile.value=s.file;if(document.activeElement!==document.getElementById('auto'))document.getElementById('auto').value=s.auto;log.textContent='';s.log.forEach(t=>el('div',t,log,'item'))},1500)});
+
+// Claude Code agents
+const cards={};let shape='';
+const nice=n=>n.toLocaleString('en-US'),sum=t=>Object.values(t).reduce((x,y)=>x+y,0);
+const counts=t=>`${nice(sum(t))} tokens · input ${nice(t.input_tokens)} · output ${nice(t.output_tokens)} · cache write ${nice(t.cache_creation_input_tokens)} · cache read ${nice(t.cache_read_input_tokens)}`;
+const atotal=document.getElementById('atotal'),agame=document.getElementById('agame'),agroups=document.getElementById('agroups'),acats=document.getElementById('acats');
+const side=document.createElement('div');side.style.fontSize='12px';document.getElementById('status').before(side);
+function add(list){const t={input_tokens:0,output_tokens:0,cache_creation_input_tokens:0,cache_read_input_tokens:0};for(const a of list)for(const k in t)t[k]+=a.tokens[k];return t}
+function card(a){const d=document.createElement('details');d.className='file';const head=el('summary','',d),use=el('div','',d),log=el('pre','',d);log.style.cssText='max-height:260px;overflow:auto;white-space:pre-wrap';
+ const row=el('div','',d,'row'),next=el('input','',row);next.placeholder='Follow-up task';
+ el('button','Send',row).onclick=async()=>{const r=await api('agent_send',a.id,next.value);toast(r.message);if(r.message=='Sent')next.value=''};
+ el('button','Stop',row).onclick=async()=>toast((await api('agent_stop',a.id)).message);
+ el('button','Remove',row).onclick=async()=>toast((await api('agent_delete',a.id)).message);
+ const review=el('div','',d,'row'),diff=el('pre','',d);diff.hidden=true;diff.style.cssText='max-height:320px;overflow:auto';
+ const begin=el('button','Start this task',review);begin.onclick=async()=>toast((await api('agent_begin',a.id)).message);
+ const see=el('button','See changes',review);see.onclick=async()=>{diff.hidden=!diff.hidden;if(!diff.hidden)diff.textContent=(await api('agent_diff',a.id)).diff};
+ const keep=el('button','Accept',review),back=el('button','Undo changes',review);
+ keep.onclick=async()=>{toast((await api('agent_accept',a.id)).message);diff.hidden=true};back.onclick=async()=>{toast((await api('agent_undo',a.id)).message);diff.hidden=true};
+ const proof=el('div','',d);
+ el('button','Proof',review).onclick=async()=>{if(proof.textContent||proof.children.length){proof.textContent='';return}const p=await api('agent_proof',a.id);
+  el('div',`Checklist: ${p.check}\nChanged: ${p.files.join(', ')||'no scripts'}\nErrors: ${p.errors.join('\n')||'none reported'}\n\n${p.summary}`,proof,'text');if(p.shot){const img=el('img','',proof);img.src=p.shot;img.style.maxWidth='100%'}};
+ return {d,head,use,log,begin,see,keep,back}}
+const asks={},ainbox=document.getElementById('ainbox');side.style.cursor='pointer';side.onclick=()=>show('Agents');
+function inbox(all,names){const open=all.filter(a=>a.status=='waiting for you');
+ for(const id in asks)if(!open.some(a=>a.id==id&&a.question==asks[id].q)){asks[id].d.remove();delete asks[id]}
+ for(const a of open){if(asks[a.id])continue;const d=el('div','',ainbox,'item');d.style.cssText='display:block;border:2px solid var(--gold);border-radius:12px;padding:10px;margin-bottom:8px';
+  el('b',`${a.name} · ${names[a.game]||a.game} asks`,d);el('div',a.question,d,'text');const row=el('div','',d,'row'),reply=el('input','',row);reply.placeholder='Your answer';reply.style.flex='1';
+  const send=async()=>{if(!reply.value.trim())return;const r=await api('agent_send',a.id,reply.value);toast(r.message);if(r.message=='Sent')drawAgents()};
+  reply.onkeydown=e=>{if(e.key=='Enter')send()};el('button','Answer',row).onclick=send;asks[a.id]={d,q:a.question};toast(a.name+' has a question')}
+ return open.length}
+async function drawAgents(){const r=await api('agents');if(!r.agents)return;const all=r.agents,busy=all.filter(a=>a.status=='working').length;
+ const waiting_=inbox(all,Object.fromEntries(r.games)),line=`${waiting_?waiting_+' need you · ':''}${busy} working · ${nice(sum(add(all)))} tokens`;side.textContent=all.length?'Agents: '+line:'';
+ atotal.textContent=`${busy} working · ${counts(add(all))} (approximate while working)`;
+ if(agame.options.length!=r.games.length){const was=agame.value;agame.textContent='';for(const [p,n] of r.games)el('option',n,agame).value=p;if(was)agame.value=was}
+ const names=Object.fromEntries(r.games),key=JSON.stringify([all.map(a=>a.id),r.games]);
+ const groups={};for(const a of all)((groups[a.game]??={})[a.category]??=[]).push(a);
+ const rebuild=key!=shape;if(rebuild){shape=key;agroups.textContent='';acats.textContent='';[...new Set(all.map(a=>a.category))].forEach(c=>el('option',c,acats))}
+ for(const [game,cats] of Object.entries(groups)){const gid='g'+game;if(rebuild)cards[gid]=el('h3','',agroups);cards[gid].textContent=`${names[game]||game} · ${nice(sum(add(Object.values(cats).flat())))} tokens`;
+  for(const [cat,list] of Object.entries(cats)){const cid_=gid+'/'+cat;if(rebuild)cards[cid_]=el('h4','',agroups);cards[cid_].textContent=`${cat} · ${nice(sum(add(list)))} tokens`;
+   for(const a of list){const c=cards[a.id]??=card(a);if(rebuild)agroups.append(c.d);
+    c.head.textContent=`${a.name} · ${a.status} · ${Math.floor(a.seconds/60)}m ${a.seconds%60}s · ${nice(sum(a.tokens))} tokens${a.doing?' · '+a.doing:''}`;c.use.textContent=counts(a.tokens);c.begin.hidden=a.status!='todo';c.see.hidden=c.keep.hidden=c.back.hidden=!a.changed;
+    const text=a.log.join('\n');if(c.log.textContent!=text){const end=c.log.scrollTop+c.log.clientHeight>=c.log.scrollHeight-20;c.log.textContent=text;if(end)c.log.scrollTop=c.log.scrollHeight}}}};board(all);usage(all,names)}
+const PRESETS={'Custom':['',''],
+ 'UI maker':['UI','You build Roblox UI. Make it clear, consistent and usable on phones and PC.'],
+ 'Bug fixer':['Bugs','You fix bugs. Find the cause, make the smallest safe fix and say how to test it.'],
+ 'Optimiser':['Performance','You improve performance on low-end phones without changing how the game plays.'],
+ 'Model improver':['Models','You improve models built in code. Keep names, sizes and behaviour that other scripts rely on.']};
+const apreset=document.getElementById('apreset'),aboard=document.getElementById('aboard');
+Object.keys(PRESETS).forEach(n=>el('option',n,apreset));apreset.onchange=()=>{acat.value=PRESETS[apreset.value][0];aname.value=apreset.value=='Custom'?'':apreset.value};
+const column=a=>a.status=='todo'||a.status=='queued'?'To do':a.status=='working'?'Working':a.status!='done'?'Needs you':a.changed?'Review':'Done';
+let boardShape='';
+const asetup=document.getElementById('asetup'),amemory=document.getElementById('amemory'),achecks=document.getElementById('achecks'),aauto=document.getElementById('aauto'),ausage=document.getElementById('ausage');
+async function loadSetup(){const r=await api('agent_settings',agame.value);amemory.value=r.memory;achecks.value=r.checks;aauto.checked=r.auto}
+asetup.ontoggle=()=>{if(asetup.open)loadSetup()};agame.onchange=()=>{if(asetup.open)loadSetup()};
+async function saveSetup(){toast((await api('agent_setup',JSON.stringify({game:agame.value,memory:amemory.value,checks:achecks.value,auto:aauto.checked}))).message)}
+function usage(all,names){const by={};for(const a of all)by[a.game]=(by[a.game]||0)+sum(a.tokens);
+ ausage.textContent=['By game',...Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([g,n])=>`  ${names[g]||g}: ${nice(n)}`),'','By task',...[...all].sort((a,b)=>sum(b.tokens)-sum(a.tokens)).map(a=>`  ${a.name}: ${nice(sum(a.tokens))}`)].join('\n')}
+function board(all){const k=JSON.stringify(all.map(a=>[a.id,a.name,column(a)]));if(k==boardShape)return;boardShape=k;aboard.textContent='';
+ for(const title of ['To do','Working','Needs you','Review','Done']){const col=el('div','',aboard),here=all.filter(a=>column(a)==title);el('b',`${title} ${here.length}`,col);
+  for(const a of here){const b=el('button',a.name,col);b.style.cssText='display:block;width:100%;margin-top:4px;font-size:12px;overflow:hidden';b.onclick=()=>{const c=cards[a.id];c.d.open=true;c.d.scrollIntoView({behavior:'smooth'})}}}}
+async function startAgent(later){const r=await api('agent_start',JSON.stringify({name:aname.value,game:agame.value,category:acat.value,model:amodel.value,limit:+alimit.value||0,studio:astudio.checked,later:!!later,prompt:atask.value.trim()?[PRESETS[apreset.value][1],atask.value].filter(Boolean).join('\n\n'):''}));toast(r.message);if(r.message=='Agent started'||r.message=='Added to To do'){atask.value='';aname.value='';drawAgents()}}
+addEventListener('pywebviewready',()=>{const tick=async()=>{try{await drawAgents()}finally{setTimeout(tick,1500)}};tick()});
 </script>

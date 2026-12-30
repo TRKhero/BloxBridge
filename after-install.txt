@@ -1,0 +1,7 @@
+BloxBridge is installed. Three steps to finish:
+
+1. Install Roblox Studio first, if you haven't. Then open BloxBridge: it adds the Rojo plugin to Studio by itself.
+2. Restart Studio, open your game, click Rojo on the Plugins tab and press Connect.
+3. In BloxBridge, open Settings and add an API key, or use a local model.
+
+Optional: Git (for the GitHub screen), Blender (for 3D models), Ollama (for local models).

@@ -2,6 +2,7 @@
 *.zip
 *.exe
 ROJO-LICENSE.txt
+LUAU-LICENSE.txt
 # build output
 build/
 dist/
